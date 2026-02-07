@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Card Battle v2</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Noto+Sans+KR:wght@300;400;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+--bg:#07070c;--bg2:#0f0f18;--bg3:#161624;--bg4:#1c1c30;
+--gold:#c9a96e;--goldb:#e8cc8a;--goldd:#7a6842;
+--fire:#e05545;--ice:#4a9eed;--nature:#3dbf6e;--dark:#a35dc9;--light:#e8c840;
+--thunder:#00c4e0;--wind:#48dbbd;--earth:#c49a5c;--poison:#8bc634;
+--t1:#ddd6cc;--t2:#7a7588;--t3:#3e3952;--bd:#222238;--bd2:#2e2e48;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--t1);font-family:'Noto Sans KR',sans-serif;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 800px 600px at 15% 20%,rgba(201,169,110,.04) 0%,transparent 70%),radial-gradient(ellipse 600px 600px at 85% 80%,rgba(163,93,201,.03) 0%,transparent 70%);pointer-events:none;z-index:0}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--bd2);border-radius:3px}
+
+.app{position:relative;z-index:1;max-width:1280px;margin:0 auto;padding:0 16px 40px}
+.top-bar{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--bd)}
+.logo{font-family:'Cinzel',serif;font-size:18px;font-weight:900;background:linear-gradient(135deg,var(--goldb),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:3px}
+.user-info{display:flex;align-items:center;gap:10px}
+.rank-badge{padding:3px 10px;border-radius:6px;font-size:9px;font-weight:700;letter-spacing:1px}
+.user-id-display{font-size:11px;color:var(--t2);font-family:'JetBrains Mono',monospace}
+
+.nav{display:flex;gap:2px;padding:6px 0;border-bottom:1px solid var(--bd);margin-bottom:20px;overflow-x:auto}
+.nav button{padding:9px 14px;border:none;background:0;color:var(--t3);font-family:'Noto Sans KR',sans-serif;font-size:11px;font-weight:700;letter-spacing:1px;cursor:pointer;transition:.3s;border-bottom:2px solid transparent;white-space:nowrap}
+.nav button:hover{color:var(--t2)}.nav button.on{color:var(--gold);border-bottom-color:var(--gold)}
+
+.tab{display:none;animation:fi .4s}.tab.on{display:block}
+@keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+.stitle{font-family:'Cinzel',serif;font-size:20px;color:var(--gold);letter-spacing:2px;margin-bottom:6px}
+.ssub{color:var(--t2);font-size:12px;margin-bottom:20px}
+.card{background:var(--bg2);border:1px solid var(--bd);border-radius:12px;padding:20px;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--bd2),transparent)}
+.btn{padding:10px 20px;border:none;border-radius:8px;font-family:'Noto Sans KR',sans-serif;font-size:12px;font-weight:700;cursor:pointer;transition:.3s;letter-spacing:.5px}
+.btn1{background:linear-gradient(135deg,var(--goldd),var(--gold));color:var(--bg)}.btn1:hover{box-shadow:0 4px 16px rgba(201,169,110,.3);transform:translateY(-1px)}.btn1:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+.btn2{background:var(--bg3);border:1px solid var(--bd);color:var(--t2)}.btn2:hover{border-color:var(--goldd);color:var(--gold)}
+.btn3{background:rgba(224,85,69,.1);border:1px solid rgba(224,85,69,.3);color:var(--fire)}
+.btnsm{padding:5px 12px;font-size:10px}
+.inp{width:100%;background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:10px 14px;color:var(--t1);font-family:'Noto Sans KR',sans-serif;font-size:13px;outline:none;transition:.3s}.inp:focus{border-color:var(--goldd)}.inp::placeholder{color:var(--t3)}
+textarea.inp{resize:none;height:70px}
+.lbl{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:5px;display:block}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g3{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+@media(max-width:640px){.g2{grid-template-columns:1fr}.nav button{padding:7px 10px;font-size:10px}}
+.empty{text-align:center;padding:40px;color:var(--t3)}.empty .ei{font-size:40px;margin-bottom:8px}
+.badge{display:inline-block;padding:2px 8px;border-radius:5px;font-size:9px;font-weight:700;letter-spacing:1px}
+.hr{border:none;border-top:1px solid var(--bd);margin:20px 0}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--bg2);border:1px solid var(--goldd);border-radius:8px;padding:12px 20px;color:var(--gold);font-size:12px;z-index:1000;transform:translateY(80px);opacity:0;transition:.4s;pointer-events:none}.toast.show{transform:translateY(0);opacity:1}
+.ov{position:fixed;inset:0;background:rgba(7,7,12,.88);display:none;align-items:center;justify-content:center;z-index:999}.ov.on{display:flex}
+.spin{width:40px;height:40px;border:3px solid var(--bd);border-top-color:var(--gold);border-radius:50%;animation:sp 1s linear infinite;margin-bottom:12px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.ovt{color:var(--gold);font-size:13px;letter-spacing:2px}
+
+/* Modal */
+.mo{position:fixed;inset:0;background:rgba(7,7,12,.92);z-index:900;display:none;align-items:center;justify-content:center;padding:20px}.mo.on{display:flex}
+.mc{background:var(--bg2);border:1px solid var(--bd);border-radius:14px;max-width:560px;width:100%;max-height:82vh;overflow-y:auto;padding:28px;position:relative}
+.mx{position:absolute;top:12px;right:14px;background:0;border:0;color:var(--t3);font-size:18px;cursor:pointer}.mx:hover{color:var(--t1)}
+
+/* Race */
+.race-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(85px,1fr));gap:6px;margin-top:6px}
+.ro{padding:8px 6px;background:var(--bg);border:1px solid var(--bd);border-radius:7px;text-align:center;cursor:pointer;transition:.3s;font-size:11px}
+.ro:hover{border-color:var(--goldd)}.ro.sel{border-color:var(--gold);background:rgba(201,169,110,.08)}
+.ro .ri{font-size:20px;display:block;margin-bottom:2px}.ro .rn{font-size:9px;color:var(--t2);letter-spacing:1px}
+.add-race-btn{padding:8px 6px;background:var(--bg);border:2px dashed var(--bd);border-radius:7px;text-align:center;cursor:pointer;transition:.3s;font-size:18px;color:var(--t3)}.add-race-btn:hover{border-color:var(--gold);color:var(--gold)}
+
+/* Char Preview */
+.cprev{background:var(--bg2);border:1px solid var(--bd);border-radius:14px;overflow:hidden;min-height:380px}
+.cprev-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:380px;color:var(--t3)}.cprev-empty .ei{font-size:52px;opacity:.3;margin-bottom:8px}
+
+/* Skills */
+.sgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}@media(max-width:860px){.sgrid{grid-template-columns:repeat(3,1fr)}}
+.sslot{background:var(--bg);border:2px dashed var(--bd);border-radius:10px;padding:16px 8px;text-align:center;min-height:100px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:.3s;position:relative}
+.sslot:hover{border-color:var(--goldd)}.sslot.filled{border-style:solid;border-color:var(--bd2);background:var(--bg2)}.sslot.filled:hover{border-color:var(--gold)}
+.sslot .sn{position:absolute;top:4px;left:8px;font-size:8px;color:var(--t3);font-family:'JetBrains Mono',monospace}
+.sslot .sx{position:absolute;top:3px;right:5px;background:0;border:0;color:var(--t3);cursor:pointer;font-size:12px}.sslot .sx:hover{color:var(--fire)}
+
+.askill{background:var(--bg2);border:1px solid var(--bd);border-radius:9px;padding:14px;cursor:pointer;transition:.3s;position:relative;overflow:hidden}
+.askill:hover{border-color:var(--goldd);transform:translateY(-2px)}.askill.eq{border-color:var(--gold);background:rgba(201,169,110,.04)}
+.askill::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.askill[data-t="attack"]::before{background:var(--fire)}.askill[data-t="defense"]::before{background:var(--ice)}.askill[data-t="support"]::before{background:var(--nature)}.askill[data-t="ultimate"]::before{background:var(--light)}.askill[data-t="special"]::before{background:var(--dark)}
+
+/* Lore */
+.lcard{background:var(--bg2);border:1px solid var(--bd);border-radius:12px;padding:24px;margin-bottom:16px}
+.lcard h3{font-family:'Cinzel',serif;font-size:15px;color:var(--gold);margin-bottom:10px;letter-spacing:1px}
+.lcard p{color:var(--t2);font-size:12px;line-height:1.8}
+.rlcard{background:var(--bg2);border:1px solid var(--bd);border-radius:10px;padding:16px;transition:.3s}
+.rlcard:hover{border-color:var(--goldd);transform:translateY(-2px)}
+
+/* Rank */
+.rcard{background:var(--bg2);border:1px solid var(--bd);border-radius:14px;padding:24px;text-align:center}
+.ricon{font-size:56px;margin-bottom:6px}
+.rname{font-family:'Cinzel',serif;font-size:22px;font-weight:900;letter-spacing:2px}
+.rtier{color:var(--t2);font-size:11px;letter-spacing:2px;margin-bottom:14px}
+.rxbar{height:7px;background:var(--bg);border-radius:4px;overflow:hidden;margin-bottom:6px}
+.rxfill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--goldd),var(--goldb));transition:.5s}
+.rxt{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--t3)}
+.rsl{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--bd);font-size:11px}
+
+/* Battle */
+.match-card{background:var(--bg2);border:1px solid var(--bd);border-radius:14px;padding:28px;text-align:center}
+.mbtn{padding:14px 40px;font-family:'Cinzel',serif;font-size:15px;font-weight:700;letter-spacing:3px;border:none;border-radius:10px;cursor:pointer;transition:.4s;background:linear-gradient(135deg,var(--fire),#c0392b);color:#fff}
+.mbtn:hover{box-shadow:0 6px 24px rgba(224,85,69,.4);transform:translateY(-2px)}.mbtn:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+.mbtn.searching{background:var(--bg3);border:1px solid var(--goldd);color:var(--gold);animation:pu 2s infinite}
+@keyframes pu{0%,100%{box-shadow:0 0 0 0 rgba(201,169,110,.2)}50%{box-shadow:0 0 0 12px rgba(201,169,110,0)}}
+
+.arena{display:none;background:var(--bg2);border:1px solid var(--bd);border-radius:14px;overflow:hidden}.arena.on{display:block;animation:fi .5s}
+.ah{background:var(--bg3);padding:10px 20px;display:flex;justify-content:space-between;font-size:11px;letter-spacing:2px;color:var(--t2)}
+.fighters{display:grid;grid-template-columns:1fr 50px 1fr;gap:12px;align-items:center;margin-bottom:20px}
+.fc{background:var(--bg);border-radius:10px;padding:16px;text-align:center;border:2px solid var(--bd)}.fc.ct{border-color:var(--gold);box-shadow:0 0 16px rgba(201,169,110,.12)}
+.fc .fn{font-family:'Cinzel',serif;font-size:16px;font-weight:700;margin-bottom:2px}
+.fc .ft{font-size:10px;color:var(--t3);font-style:italic;margin-bottom:10px}
+.hpbar{height:8px;background:var(--bg2);border-radius:4px;overflow:hidden}.hpfill{height:100%;border-radius:4px;transition:.5s;background:linear-gradient(90deg,var(--fire),var(--nature))}
+.vs{font-family:'Cinzel',serif;font-size:18px;color:var(--goldd);text-align:center;font-weight:900}
+.bskills{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px;margin-bottom:12px}
+.bsk{background:var(--bg);border:1px solid var(--bd);border-radius:7px;padding:10px;text-align:left;cursor:pointer;transition:.3s}.bsk:hover:not(:disabled){border-color:var(--gold);background:var(--bg3)}.bsk:disabled{opacity:.3;cursor:not-allowed}
+.blog{background:var(--bg);border-radius:8px;padding:14px;max-height:180px;overflow-y:auto;font-size:11px;line-height:1.8}
+.blog .le{padding:1px 0;color:var(--t2)}.blog .le.dmg{color:var(--fire)}.blog .le.heal{color:var(--nature)}.blog .le.buff{color:var(--light)}.blog .le.sys{color:var(--gold);font-weight:700}
+
+.bresult{display:none;text-align:center;padding:36px}.bresult.on{display:block;animation:fi .5s}
+.bresult h2{font-family:'Cinzel',serif;font-size:26px;margin-bottom:6px}
+.bresult.win h2{color:var(--light)}.bresult.lose h2{color:var(--fire)}
+
+/* Friends */
+.friend-item{display:flex;align-items:center;justify-content:space-between;padding:12px;background:var(--bg);border:1px solid var(--bd);border-radius:8px;margin-bottom:6px;transition:.3s}
+.friend-item:hover{border-color:var(--goldd)}
+.friend-info{display:flex;align-items:center;gap:10px}
+.friend-status{width:8px;height:8px;border-radius:50%}.friend-status.online{background:var(--nature)}.friend-status.offline{background:var(--t3)}
+.friend-name{font-size:13px;font-weight:700}
+.friend-rank{font-size:10px;color:var(--t2)}
+.friend-actions{display:flex;gap:6px}
+
+/* Online indicator */
+.online-count{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--t2)}
+.online-dot{width:6px;height:6px;border-radius:50%;background:var(--nature);animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* Collection card */
+.ccard{background:var(--bg2);border:1px solid var(--bd);border-radius:10px;padding:16px;transition:.3s;cursor:pointer}
+.ccard:hover{border-color:var(--goldd);transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.3)}
+
+/* Mastery card */
+.mcard{background:var(--bg2);border:1px solid var(--bd);border-radius:10px;padding:14px;transition:.3s}.mcard:hover{border-color:var(--goldd)}
+</style>
+</head>
+<body>
+
+<div class="ov" id="ov"><div style="text-align:center"><div class="spin"></div><div class="ovt" id="ovt">AI 생성 중...</div></div></div>
+<div class="toast" id="toast"></div>
+<div class="mo" id="mo"><div class="mc" id="mc"><button class="mx" onclick="closeMo()">✕</button><div id="mb"></div></div></div>
+
+<div class="app">
+<div class="top-bar">
+  <div class="logo">AI CARD BATTLE</div>
+  <div class="user-info">
+    <div class="online-count"><div class="online-dot"></div><span id="onlineCount">1 online</span></div>
+    <span class="rank-badge" id="topRB" style="background:rgba(201,169,110,.15);color:var(--gold)">PLASTIC</span>
+    <span class="user-id-display" id="topUID">-</span>
+  </div>
+</div>
+
+<div class="nav" id="navBar">
+  <button class="on" onclick="go('forge',this)">⚒ 생성</button>
+  <button onclick="go('skills',this)">🃏 스킬</button>
+  <button onclick="go('lore',this)">📜 세계관</button>
+  <button onclick="go('mastery',this)">⭐ 랭크</button>
+  <button onclick="go('battle',this)">⚔ 대전</button>
+  <button onclick="go('friends',this)">👥 친구</button>
+  <button onclick="go('collection',this)">📚 컬렉션</button>
+</div>
+
+<!-- FORGE -->
+<div class="tab on" id="t-forge">
+  <div class="stitle">Character Forge</div>
+  <div class="ssub">AI가 당신만의 캐릭터를 창조합니다</div>
+  <div class="g2" style="align-items:start">
+    <div>
+      <div class="card" style="margin-bottom:12px">
+        <div class="lbl">캐릭터 이름</div>
+        <input class="inp" id="fName" placeholder="예: 아즈라엘" maxlength="30">
+        <div style="height:12px"></div>
+        <div class="lbl">컨셉 / 프롬프트</div>
+        <textarea class="inp" id="fPrompt" placeholder="예: 시간을 조종하는 고대 마법사"></textarea>
+      </div>
+      <div class="card" style="margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div class="lbl" style="margin:0">종족 선택</div>
+          <button class="btn btnsm btn2" onclick="openCreateRace()">＋ 종족 만들기</button>
+        </div>
+        <div class="race-grid" id="raceGrid"></div>
+      </div>
+      <button class="btn btn1" style="width:100%;padding:14px;font-family:'Cinzel',serif;letter-spacing:3px" onclick="forgeChar()">캐릭터 생성</button>
+    </div>
+    <div class="cprev" id="cprev"><div class="cprev-empty"><div class="ei">⚒</div><p style="font-size:12px">캐릭터를 생성해 주세요</p></div></div>
+  </div>
+</div>
+
+<!-- SKILLS -->
+<div class="tab" id="t-skills">
+  <div class="stitle">Skill Arsenal</div>
+  <div class="ssub">스킬 슬롯에 장착하고 새 스킬을 생성하세요</div>
+  <div class="lbl">캐릭터 선택</div>
+  <select class="inp" id="skDD" onchange="onSkDD()" style="max-width:280px;margin-bottom:16px"><option value="">-- 선택 --</option></select>
+  <div id="skContent" style="display:none">
+    <div class="lbl">장착 슬롯 (6개)</div>
+    <div class="sgrid" id="slotG"></div>
+    <div class="hr"></div>
+    <div class="lbl">보유 스킬</div>
+    <div class="g3" id="availG"></div>
+    <button style="display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:12px;background:var(--bg3);border:1px dashed var(--bd);border-radius:8px;color:var(--goldd);font-size:12px;cursor:pointer;margin-top:14px;transition:.3s;font-family:'Noto Sans KR',sans-serif" onmouseover="this.style.borderColor='var(--gold)';this.style.color='var(--gold)'" onmouseout="this.style.borderColor='var(--bd)';this.style.color='var(--goldd)'" onclick="openNewSkill()">＋ AI로 새 스킬 생성</button>
+  </div>
+</div>
+
+<!-- LORE -->
+<div class="tab" id="t-lore">
+  <div class="stitle">World of Aetheria</div>
+  <div class="ssub">에테리아 세계의 역사와 종족</div>
+  <div class="lcard"><h3>에테리아의 창세</h3><p>태초, 열 개의 원소가 혼돈 속에서 충돌하며 에테리아 세계가 탄생했다. 각 원소는 하나의 의지를 가졌고, 그 의지들이 모여 최초의 존재 — '시원자(始原者)'를 만들어냈다. 시원자들은 세계에 질서를 부여했지만, 원소 간의 갈등은 끊이지 않았다. 수천 년의 전쟁 끝에 시원자들은 사라지고, 그들의 힘은 세계 곳곳에 '원소 결정'으로 남겨졌다.</p></div>
+  <div class="lcard"><h3>카드 배틀 아레나</h3><p>에테리아의 중심에는 '프리즘 탑'이 존재한다. 모든 전사들은 자신의 힘을 '스킬 카드'로 결정화하여 전투에 임한다. 카드는 전사의 영혼과 연결되어 있으며, 새로운 경험을 통해 새로운 스킬 카드가 각성된다. 최고의 전사에게는 '전설 속의 인물' 칭호가 부여된다.</p></div>
+  <div class="lcard"><h3>원소의 상성</h3><p>화염→자연→대지→뇌전→빙결→화염. 암흑⇄신성 상극. 바람은 대지에 강하고, 독은 자연에서 태어나 자연을 부패시킨다. 상성 우위 시 +15% 피해, 열세 시 -15%.</p></div>
+  <div class="lcard"><h3>종족</h3><div class="g3" id="loreRG"></div></div>
+</div>
+
+<!-- MASTERY & RANK -->
+<div class="tab" id="t-mastery">
+  <div class="stitle">Mastery & Rank</div>
+  <div class="ssub">전투를 통해 랭크를 올리고 마스터리를 쌓으세요</div>
+  <div style="display:grid;grid-template-columns:260px 1fr;gap:20px;align-items:start">
+    <div class="rcard" id="rankCard">
+      <div class="ricon" id="rI">🪨</div>
+      <div class="rname" id="rN">PLASTIC</div>
+      <div class="rtier" id="rT">TIER IV</div>
+      <div class="rxbar"><div class="rxfill" id="rF" style="width:0%"></div></div>
+      <div class="rxt" id="rX">0 / 80 XP</div>
+      <div style="margin-top:16px;text-align:left">
+        <div class="rsl"><span style="color:var(--t2)">총 전투</span><span style="font-family:'JetBrains Mono',monospace" id="rsB">0</span></div>
+        <div class="rsl"><span style="color:var(--t2)">승리</span><span style="font-family:'JetBrains Mono',monospace" id="rsW">0</span></div>
+        <div class="rsl"><span style="color:var(--t2)">패배</span><span style="font-family:'JetBrains Mono',monospace" id="rsL">0</span></div>
+        <div class="rsl"><span style="color:var(--t2)">승률</span><span style="font-family:'JetBrains Mono',monospace" id="rsR">0%</span></div>
+        <div class="rsl"><span style="color:var(--t2)">최대 연승</span><span style="font-family:'JetBrains Mono',monospace" id="rsS">0</span></div>
+      </div>
+    </div>
+    <div>
+      <div class="lbl" style="margin-bottom:10px">캐릭터 마스터리</div>
+      <div id="mastG" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px"><div class="empty"><p style="font-size:12px">캐릭터를 생성하고 전투에 참여하세요</p></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- BATTLE -->
+<div class="tab" id="t-battle">
+  <div class="stitle">Online Arena</div>
+  <div class="ssub">실시간 대전 — 다른 플레이어 우선 매칭</div>
+  <div class="match-card" id="matchCard">
+    <h2 style="font-family:'Cinzel',serif;font-size:18px;color:var(--gold);margin-bottom:6px">⚔ 매칭 대기</h2>
+    <div class="online-count" style="justify-content:center;margin-bottom:14px"><div class="online-dot"></div><span id="matchOnline">매칭 대기열 확인 중...</span></div>
+    <div class="lbl">출전 캐릭터</div>
+    <select class="inp" id="btDD" style="max-width:280px;margin:0 auto 14px"><option value="">-- 선택 --</option></select>
+    <p style="color:var(--t2);font-size:12px;margin-bottom:16px">실제 플레이어가 대기 중이면 우선 매칭됩니다</p>
+    <button class="mbtn" id="matchBtn" onclick="startMatch()">대전 시작</button>
+    <div style="margin-top:12px;font-size:11px;color:var(--t3)" id="matchStatus"></div>
+  </div>
+  <div class="arena" id="arena">
+    <div class="ah"><span id="aRound">ROUND 1</span><span id="aTurn">내 턴</span></div>
+    <div style="padding:20px">
+      <div class="fighters">
+        <div class="fc ct" id="pFC"><div class="fn" id="pfn">-</div><div class="ft" id="pft">-</div><div style="font-family:'JetBrains Mono',monospace;font-size:11px;margin-bottom:4px"><span id="pfh">0</span>/<span id="pfmh">0</span> HP</div><div class="hpbar"><div class="hpfill" id="pfhb" style="width:100%"></div></div><div style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--t3);margin-top:4px">MP <span id="pfmp">0</span></div><div id="pfst" style="display:flex;gap:3px;justify-content:center;flex-wrap:wrap;margin-top:4px"></div></div>
+        <div class="vs">VS</div>
+        <div class="fc" id="eFC"><div class="fn" id="efn">-</div><div class="ft" id="eft">-</div><div style="font-family:'JetBrains Mono',monospace;font-size:11px;margin-bottom:4px"><span id="efh">0</span>/<span id="efmh">0</span> HP</div><div class="hpbar"><div class="hpfill" id="efhb" style="width:100%"></div></div><div style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--t3);margin-top:4px">MP <span id="efmp">0</span></div><div id="efst" style="display:flex;gap:3px;justify-content:center;flex-wrap:wrap;margin-top:4px"></div></div>
+      </div>
+      <div class="lbl">스킬 선택</div>
+      <div class="bskills" id="bSkills"></div>
+      <div class="lbl">전투 로그</div>
+      <div class="blog" id="bLog"></div>
+    </div>
+  </div>
+  <div class="bresult" id="bResult"><h2 id="brT">-</h2><div style="color:var(--t2);font-size:12px;margin-bottom:4px" id="brD">-</div><div style="font-family:'JetBrains Mono',monospace;color:var(--gold);font-size:13px;margin-bottom:20px" id="brX">-</div><button class="btn btn1" onclick="resetBattle()">로비로</button></div>
+</div>
+
+<!-- FRIENDS -->
+<div class="tab" id="t-friends">
+  <div class="stitle">Friends</div>
+  <div class="ssub">친구를 추가하고 바로 결투하세요</div>
+  <div class="g2" style="align-items:start">
+    <div>
+      <div class="card" style="margin-bottom:12px">
+        <div class="lbl">내 ID (공유해서 친구 추가)</div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input class="inp" id="myIDInput" readonly style="font-family:'JetBrains Mono',monospace;font-size:12px">
+          <button class="btn btnsm btn2" onclick="copyMyID()">복사</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="lbl">친구 추가</div>
+        <div style="display:flex;gap:8px">
+          <input class="inp" id="addFriendInput" placeholder="상대방 ID 입력">
+          <button class="btn btn1 btnsm" onclick="addFriend()">추가</button>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="lbl" style="margin-bottom:10px">친구 목록</div>
+      <div id="friendList"><div class="empty"><p style="font-size:12px">아직 친구가 없습니다</p></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- COLLECTION -->
+<div class="tab" id="t-collection">
+  <div class="stitle">Collection</div>
+  <div class="ssub">모든 캐릭터 관리</div>
+  <div id="colFilters" style="display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap"></div>
+  <div class="g3" id="colGrid"><div class="empty"><div class="ei" style="font-size:36px">📚</div><p style="font-size:12px">캐릭터가 없습니다</p></div></div>
+</div>
+</div>
+
+<script>
+// ===== CONFIG =====
+const EL={
+'화염':{c:'#e05545'},'빙결':{c:'#4a9eed'},'자연':{c:'#3dbf6e'},'암흑':{c:'#a35dc9'},
+'신성':{c:'#e8c840'},'뇌전':{c:'#00c4e0'},'바람':{c:'#48dbbd'},'대지':{c:'#c49a5c'},
+'독':{c:'#8bc634'},'무속성':{c:'#7a7588'}
+};
+
+const RANKS=[
+{name:'PLASTIC',icon:'🪨',tiers:4,xp:80,color:'#888'},
+{name:'IRON',icon:'⚙️',tiers:4,xp:120,color:'#9a9a9a'},
+{name:'BRONZE',icon:'🥉',tiers:4,xp:160,color:'#cd7f32'},
+{name:'SILVER',icon:'🥈',tiers:4,xp:220,color:'#c0c0c0'},
+{name:'GOLD',icon:'🥇',tiers:4,xp:300,color:'#ffd700'},
+{name:'PLATINUM',icon:'💎',tiers:4,xp:400,color:'#00bcd4'},
+{name:'DIAMOND',icon:'💠',tiers:4,xp:550,color:'#b388ff'},
+{name:'MASTER',icon:'🔮',tiers:4,xp:750,color:'#ff4081'},
+{name:'TRANSCENDENT',icon:'⚡',tiers:3,xp:1000,color:'#ff6f00'},
+{name:'LEGEND',icon:'👑',tiers:1,xp:99999,color:'#ff1744'},
+];
+
+const DEFAULT_RACES=[
+{id:'human',name:'인간',icon:'🧑',trait:'적응의 종족',desc:'균형 잡힌 종족. 마스터리 XP +10%.',bonus:'ALL+3%, 마스터리+10%',mod:{HP:1,ATK:1,DEF:1,SPD:1,CRIT:1},custom:false},
+{id:'elf',name:'엘프',icon:'🧝',trait:'숲의 수호자',desc:'높은 민첩과 마법 친화력.',bonus:'SPD+15%, CRIT+10%',mod:{HP:.9,ATK:.95,DEF:.9,SPD:1.15,CRIT:1.1},custom:false},
+{id:'dwarf',name:'드워프',icon:'⛏️',trait:'대지의 장인',desc:'강인한 체력과 방어력.',bonus:'HP+15%, DEF+12%',mod:{HP:1.15,ATK:1.05,DEF:1.12,SPD:.85,CRIT:.9},custom:false},
+{id:'demon',name:'마족',icon:'😈',trait:'심연의 자손',desc:'강력한 공격력과 암흑 마법.',bonus:'ATK+18%, HP-8%',mod:{HP:.92,ATK:1.18,DEF:.9,SPD:1.05,CRIT:1.08},custom:false},
+{id:'angel',name:'천족',icon:'👼',trait:'빛의 사도',desc:'신성한 치유와 보호 특화.',bonus:'DEF+12%, HP+8%',mod:{HP:1.08,ATK:.92,DEF:1.12,SPD:1,CRIT:.95},custom:false},
+{id:'undead',name:'언데드',icon:'💀',trait:'불멸의 군단',desc:'죽음을 초월. 독 면역.',bonus:'ATK+10%, 독면역',mod:{HP:.95,ATK:1.1,DEF:1,SPD:.95,CRIT:1.05},custom:false},
+{id:'dragon',name:'용족',icon:'🐉',trait:'고대의 혈통',desc:'가장 강력하나 성장 느림.',bonus:'ALL+8%, 마스터리-20%',mod:{HP:1.08,ATK:1.08,DEF:1.08,SPD:1.08,CRIT:1.08},custom:false},
+{id:'spirit',name:'정령족',icon:'🌀',trait:'원소의 화신',desc:'원소 상성 보너스 2배.',bonus:'상성+30%',mod:{HP:.9,ATK:1.05,DEF:.9,SPD:1.1,CRIT:1.05},custom:false},
+];
+
+// ===== STATE =====
+let S={
+  uid: '',
+  chars:[],
+  races:[...DEFAULT_RACES],
+  rank:{ri:0,tier:4,xp:0},
+  stats:{battles:0,wins:0,losses:0,streak:0,maxStreak:0},
+  selRace:null,
+  friends:[],
+  matchQueue:[], // simulated online players
+};
+
+// ===== INIT =====
+function init(){
+  S.uid = load('aicb_uid');
+  if(!S.uid){ S.uid = 'P-'+Math.random().toString(36).slice(2,8).toUpperCase(); save('aicb_uid',S.uid); }
+  const saved=load('aicb2');
+  if(saved){try{const p=JSON.parse(saved);S={...S,...p,uid:S.uid};}catch(e){}}
+  if(!S.races||S.races.length<8) S.races=[...DEFAULT_RACES,...(S.races||[]).filter(r=>r.custom)];
+  
+  document.getElementById('myIDInput').value=S.uid;
+  document.getElementById('topUID').textContent=S.uid;
+  
+  renderRaces();renderLoreRaces();updateRank();updateMastery();updateCol();updateDDs();renderFriends();
+  simulateOnline();
+}
+function save(k,v){try{localStorage.setItem(k,typeof v==='string'?v:JSON.stringify(v));}catch(e){}}
+function load(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function saveAll(){save('aicb2',JSON.stringify({chars:S.chars,races:S.races,rank:S.rank,stats:S.stats,selRace:S.selRace,friends:S.friends}));}
+
+// ===== NAV =====
+function go(id,el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('on'));
+  document.getElementById('t-'+id).classList.add('on');
+  el.classList.add('on');
+  if(id==='skills'||id==='battle')updateDDs();
+  if(id==='collection')updateCol();
+  if(id==='mastery'){updateRank();updateMastery();}
+  if(id==='friends')renderFriends();
+}
+
+// ===== UTILS =====
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
+function openMo(h){document.getElementById('mb').innerHTML=h;document.getElementById('mo').classList.add('on');}
+function closeMo(){document.getElementById('mo').classList.remove('on');}
+function showOv(t='AI 생성 중...'){document.getElementById('ovt').textContent=t;document.getElementById('ov').classList.add('on');}
+function hideOv(){document.getElementById('ov').classList.remove('on');}
+function getC(id){return S.chars.find(c=>c.id===id);}
+function elc(e){return (EL[e]||EL['무속성']).c;}
+
+// ===== SIMULATE ONLINE =====
+function simulateOnline(){
+  const n=Math.floor(Math.random()*12)+2;
+  document.getElementById('onlineCount').textContent=n+' online';
+  document.getElementById('matchOnline').textContent=`${Math.max(1,Math.floor(n/3))}명 대기 중`;
+  setTimeout(simulateOnline,8000+Math.random()*5000);
+}
+
+// ===== RACES =====
+function renderRaces(){
+  const g=document.getElementById('raceGrid');
+  g.innerHTML=S.races.map(r=>`<div class="ro ${S.selRace===r.id?'sel':''}" onclick="selRace('${r.id}')"><span class="ri">${r.icon}</span><span class="rn">${r.name}</span></div>`).join('')+`<div class="add-race-btn" onclick="openCreateRace()">＋</div>`;
+}
+function selRace(id){S.selRace=id;renderRaces();}
+function renderLoreRaces(){
+  document.getElementById('loreRG').innerHTML=S.races.map(r=>`<div class="rlcard"><div style="font-size:30px;margin-bottom:8px">${r.icon}</div><div style="font-family:'Cinzel',serif;font-size:14px;font-weight:700;margin-bottom:2px">${r.name}</div><div style="font-size:10px;color:var(--gold);letter-spacing:1px;margin-bottom:6px">${r.trait}</div><div style="font-size:11px;color:var(--t2);line-height:1.6;margin-bottom:8px">${r.desc}</div><div style="font-size:10px;padding:5px 8px;background:var(--bg);border-radius:5px;color:var(--t3);font-family:'JetBrains Mono',monospace">${r.bonus}</div>${r.custom?`<button class="btn btnsm btn3" style="margin-top:8px" onclick="deleteRace('${r.id}')">삭제</button>`:''}</div>`).join('');
+}
+
+// Custom Race Creation
+function openCreateRace(){
+  openMo(`
+    <h2 style="font-family:'Cinzel',serif;font-size:18px;color:var(--gold);margin-bottom:14px">커스텀 종족 만들기</h2>
+    <div class="lbl">종족 이름</div><input class="inp" id="crName" placeholder="예: 기계족" maxlength="10">
+    <div style="height:10px"></div>
+    <div class="lbl">아이콘 (이모지 1개)</div><input class="inp" id="crIcon" placeholder="예: 🤖" maxlength="4">
+    <div style="height:10px"></div>
+    <div class="lbl">특성 이름</div><input class="inp" id="crTrait" placeholder="예: 강철의 의지" maxlength="20">
+    <div style="height:10px"></div>
+    <div class="lbl">설명</div><textarea class="inp" id="crDesc" placeholder="이 종족의 특징과 배경을 설명해주세요"></textarea>
+    <div style="height:10px"></div>
+    <div class="lbl">스탯 보정 (강화할 스탯 선택)</div>
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px">
+      <label style="text-align:center;font-size:11px;cursor:pointer"><input type="checkbox" id="crHP" style="display:block;margin:0 auto 2px"> HP↑</label>
+      <label style="text-align:center;font-size:11px;cursor:pointer"><input type="checkbox" id="crATK" style="display:block;margin:0 auto 2px"> ATK↑</label>
+      <label style="text-align:center;font-size:11px;cursor:pointer"><input type="checkbox" id="crDEF" style="display:block;margin:0 auto 2px"> DEF↑</label>
+      <label style="text-align:center;font-size:11px;cursor:pointer"><input type="checkbox" id="crSPD" style="display:block;margin:0 auto 2px"> SPD↑</label>
+      <label style="text-align:center;font-size:11px;cursor:pointer"><input type="checkbox" id="crCRIT" style="display:block;margin:0 auto 2px"> CRIT↑</label>
+    </div>
+    <p style="font-size:10px;color:var(--t3);margin-top:6px">※ 선택한 스탯 +12%, 나머지 -3% 적용</p>
+    <div style="height:14px"></div>
+    <button class="btn btn1" onclick="createRace()">종족 생성</button>
+  `);
+}
+
+function createRace(){
+  const name=document.getElementById('crName').value.trim();
+  const icon=document.getElementById('crIcon').value.trim()||'❓';
+  const trait=document.getElementById('crTrait').value.trim()||name+' 종족';
+  const desc=document.getElementById('crDesc').value.trim()||name+' 종족의 설명입니다.';
+  if(!name){toast('종족 이름을 입력하세요!');return;}
+  if(S.races.find(r=>r.name===name)){toast('이미 존재하는 이름입니다!');return;}
+
+  const boosts=[];
+  ['HP','ATK','DEF','SPD','CRIT'].forEach(s=>{if(document.getElementById('cr'+s).checked)boosts.push(s);});
+  
+  const mod={HP:.97,ATK:.97,DEF:.97,SPD:.97,CRIT:.97};
+  const bonusParts=[];
+  boosts.forEach(s=>{mod[s]=1.12;bonusParts.push(s+'+12%');});
+  if(bonusParts.length===0)bonusParts.push('균형형');
+
+  const race={
+    id:'custom_'+Date.now().toString(36),
+    name,icon,trait,desc,
+    bonus:bonusParts.join(', '),
+    mod,custom:true
+  };
+  S.races.push(race);
+  saveAll();
+  renderRaces();renderLoreRaces();
+  closeMo();
+  toast(`${icon} ${name} 종족 생성!`);
+}
+
+function deleteRace(id){
+  if(!confirm('이 종족을 삭제하시겠습니까?'))return;
+  S.races=S.races.filter(r=>r.id!==id);
+  saveAll();renderRaces();renderLoreRaces();
+  toast('종족 삭제됨');
+}
+
+// ===== FORGE =====
+async function forgeChar(){
+  const name=document.getElementById('fName').value.trim();
+  const prompt=document.getElementById('fPrompt').value.trim();
+  const race=S.races.find(r=>r.id===S.selRace);
+  if(!name){toast('이름을 입력하세요!');return;}
+  if(!race){toast('종족을 선택하세요!');return;}
+  showOv('AI가 캐릭터를 창조하는 중...');
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1500,system:`You are a game character designer. Create a character for "AI Card Battle" set in Aetheria.\nRESPOND ONLY VALID JSON. No markdown.\nRace: ${race.name} (${race.trait})\n{\n"name":"${name}","title":"칭호 (Korean,4-8자)","element":"화염|빙결|자연|암흑|신성|뇌전|바람|대지|독|무속성",\n"description":"배경(Korean,2-3문장)","lore":"개인 스토리(Korean,3문장)",\n"stats":{"HP":800-1500,"ATK":60-150,"DEF":40-120,"SPD":30-100,"CRIT":5-35},\n"passive":{"name":"Korean","description":"Korean mechanics"},\n"skills":[{"name":"Korean","type":"attack|defense|support|special|ultimate","cost":1-5,"damage":number,"cooldown":0-4,"description":"Korean","effect":"none|burn|freeze|poison|heal|shield|buff_atk|buff_def|debuff_atk|debuff_def|stun"}]\n}\nCreate 5 skills: 2 attack,1 defense/support,1 special,1 ultimate(cost4-5,cd3-4). Balance stats. All Korean.`,messages:[{role:'user',content:`이름:${name}\n종족:${race.name}\n컨셉:${prompt||'자유 창작'}`}]})});
+    if(!res.ok)throw new Error('API:'+res.status);
+    const d=await res.json();const txt=d.content.map(c=>c.text||'').join('');
+    const ch=JSON.parse(txt.replace(/```json|```/g,'').trim());
+    const m=race.mod;
+    ch.stats.HP=Math.round(ch.stats.HP*m.HP);ch.stats.ATK=Math.round(ch.stats.ATK*m.ATK);
+    ch.stats.DEF=Math.round(ch.stats.DEF*m.DEF);ch.stats.SPD=Math.round(ch.stats.SPD*m.SPD);
+    ch.stats.CRIT=Math.round(ch.stats.CRIT*m.CRIT);
+    ch.race=race.id;ch.raceName=race.name;ch.raceIcon=race.icon;
+    ch.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    ch.mastery={level:1,xp:0,wins:0,losses:0};
+    ch.equippedSkills=ch.skills.slice(0,6).map(s=>s.name);
+    ch.allSkills=[...ch.skills];ch.createdAt=new Date().toISOString();
+    S.chars.push(ch);saveAll();
+    renderPreview(ch);updateDDs();
+    toast(`${ch.name} 생성 완료!`);
+  }catch(e){console.error(e);toast('생성 실패: '+e.message);}
+  finally{hideOv();}
+}
+
+function renderPreview(c){
+  const ec=elc(c.element);const mx={HP:1800,ATK:180,DEF:150,SPD:120,CRIT:40};
+  document.getElementById('cprev').innerHTML=`
+    <div style="padding:20px 24px 14px">
+      <span style="display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700;background:${ec}22;color:${ec};border:1px solid ${ec}44;letter-spacing:1px">${c.element}</span>
+      <div style="font-family:'Cinzel',serif;font-size:24px;font-weight:900;margin-top:6px;color:${ec}">${c.name}</div>
+      <div style="display:flex;align-items:center;gap:6px;margin-top:2px"><span style="color:var(--t2);font-size:12px;font-style:italic">"${c.title}"</span><span style="font-size:9px;padding:2px 6px;background:var(--bg3);border-radius:3px;color:var(--t3)">${c.raceIcon} ${c.raceName}</span></div>
+    </div>
+    <div style="padding:0 24px 12px;color:var(--t2);font-size:12px;line-height:1.7;border-left:2px solid ${ec};margin:0 24px;padding-left:12px">${c.description}</div>
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:14px 24px">
+      ${Object.entries(c.stats).map(([k,v])=>`<div style="background:var(--bg);border-radius:6px;padding:8px;text-align:center"><div style="font-size:8px;letter-spacing:1px;color:var(--t3)">${k}</div><div style="font-family:'Cinzel',serif;font-size:18px;font-weight:900;color:var(--goldb)">${v}${k==='CRIT'?'%':''}</div><div style="height:2px;background:var(--bg3);border-radius:1px;margin-top:3px;overflow:hidden"><div style="height:100%;width:${Math.min(v/mx[k]*100,100)}%;background:${ec};border-radius:1px"></div></div></div>`).join('')}
+    </div>
+    <div style="padding:0 24px 10px"><div style="font-size:9px;letter-spacing:2px;color:var(--gold);font-weight:700;margin-bottom:4px">패시브 — ${c.passive.name}</div><div style="font-size:11px;color:var(--t2);line-height:1.5;margin-bottom:12px">${c.passive.description}</div></div>
+    <div style="padding:0 24px 16px"><div style="font-size:9px;letter-spacing:2px;color:var(--gold);font-weight:700;margin-bottom:6px">스킬 (${c.skills.length})</div>
+    ${c.skills.map(s=>{const tc={attack:'var(--fire)',defense:'var(--ice)',support:'var(--nature)',special:'var(--dark)',ultimate:'var(--light)'}[s.type]||'var(--t3)';return`<div style="display:flex;justify-content:space-between;padding:6px 10px;background:var(--bg);border-radius:6px;margin-bottom:3px;font-size:11px"><span style="color:${tc};font-weight:700">${s.name} <span style="color:var(--t3);font-size:9px">${s.type}</span></span><span style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--goldd)">⬥${s.cost} ${s.damage?'DMG:'+s.damage:''} CD:${s.cooldown}T</span></div>`;}).join('')}
+    </div>`;
+}
+
+// ===== DROPDOWNS =====
+function updateDDs(){
+  const opts=S.chars.map(c=>`<option value="${c.id}">${c.raceIcon} ${c.name} — ${c.title}</option>`).join('');
+  const e='<option value="">-- 선택 --</option>';
+  ['skDD','btDD'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=e+opts;});
+}
+
+// ===== SKILLS =====
+function onSkDD(){
+  const id=document.getElementById('skDD').value;
+  document.getElementById('skContent').style.display=id?'block':'none';
+  if(id){renderSlots(id);renderAvail(id);}
+}
+
+function renderSlots(cid){
+  const c=getC(cid);if(!c)return;
+  const g=document.getElementById('slotG');
+  let h='';
+  for(let i=0;i<6;i++){
+    const sn=c.equippedSkills[i];
+    const sk=sn?c.allSkills.find(s=>s.name===sn):null;
+    if(sk){
+      const ti={attack:'⚔️',defense:'🛡️',support:'💚',special:'✨',ultimate:'💫'}[sk.type]||'🃏';
+      h+=`<div class="sslot filled" onclick="uneq('${cid}',${i})"><span class="sn">#${i+1}</span><button class="sx">✕</button><span style="font-size:20px;margin-bottom:4px">${ti}</span><span style="font-size:10px;font-weight:700">${sk.name}</span><span style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--goldd)">⬥${sk.cost}</span></div>`;
+    }else{
+      h+=`<div class="sslot"><span class="sn">#${i+1}</span><span style="color:var(--t3);font-size:20px">+</span></div>`;
+    }
+  }
+  g.innerHTML=h;
+}
+
+function renderAvail(cid){
+  const c=getC(cid);if(!c)return;
+  document.getElementById('availG').innerHTML=c.allSkills.map(s=>{
+    const eq=c.equippedSkills.includes(s.name);
+    const tc={attack:'var(--fire)',defense:'var(--ice)',support:'var(--nature)',special:'var(--dark)',ultimate:'var(--light)'}[s.type]||'';
+    return`<div class="askill ${eq?'eq':''}" data-t="${s.type}" onclick="eq('${cid}','${s.name.replace(/'/g,"\\'")}')"><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:13px;font-weight:700">${s.name}</span><span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--gold);background:var(--bg);padding:1px 6px;border-radius:3px">⬥${s.cost}</span></div><div style="font-size:9px;letter-spacing:1px;font-weight:700;color:${tc};margin-bottom:4px">${s.type}${eq?' · 장착중':''}</div><div style="font-size:11px;color:var(--t2);line-height:1.5">${s.description}</div><div style="display:flex;gap:10px;margin-top:6px;font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--t3)">${s.damage?`DMG <span style="color:var(--t1)">${s.damage}</span>`:''} CD <span style="color:var(--t1)">${s.cooldown}T</span>${s.effect&&s.effect!=='none'?` FX <span style="color:var(--t1)">${s.effect}</span>`:''}</div></div>`;
+  }).join('');
+}
+
+function eq(cid,sn){
+  const c=getC(cid);if(!c||c.equippedSkills.includes(sn))return;
+  for(let i=0;i<6;i++){if(!c.equippedSkills[i]){c.equippedSkills[i]=sn;saveAll();renderSlots(cid);renderAvail(cid);toast(sn+' 장착!');return;}}
+  toast('슬롯 가득! 기존 스킬을 해제하세요.');
+}
+function uneq(cid,i){const c=getC(cid);if(!c)return;const n=c.equippedSkills[i];c.equippedSkills[i]=null;saveAll();renderSlots(cid);renderAvail(cid);toast(n+' 해제');}
+
+// New skill generation with name input
+function openNewSkill(){
+  const cid=document.getElementById('skDD').value;if(!cid)return;
+  openMo(`
+    <h2 style="font-family:'Cinzel',serif;font-size:18px;color:var(--gold);margin-bottom:12px">새 스킬 생성</h2>
+    <div class="lbl">스킬 이름 (선택)</div>
+    <input class="inp" id="nsName" placeholder="비워두면 AI가 이름도 생성합니다">
+    <div style="height:10px"></div>
+    <div class="lbl">스킬 컨셉</div>
+    <textarea class="inp" id="nsPrompt" placeholder="예: 적의 방어를 관통하는 시간 정지 공격"></textarea>
+    <div style="height:10px"></div>
+    <div class="lbl">스킬 타입</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">
+      <label style="font-size:11px;cursor:pointer;display:flex;align-items:center;gap:4px"><input type="radio" name="nsType" value="attack" checked> 공격</label>
+      <label style="font-size:11px;cursor:pointer;display:flex;align-items:center;gap:4px"><input type="radio" name="nsType" value="defense"> 방어</label>
+      <label style="font-size:11px;cursor:pointer;display:flex;align-items:center;gap:4px"><input type="radio" name="nsType" value="support"> 지원</label>
+      <label style="font-size:11px;cursor:pointer;display:flex;align-items:center;gap:4px"><input type="radio" name="nsType" value="special"> 특수</label>
+      <label style="font-size:11px;cursor:pointer;display:flex;align-items:center;gap:4px"><input type="radio" name="nsType" value="ultimate"> 궁극기</label>
+    </div>
+    <div style="height:14px"></div>
+    <button class="btn btn1" onclick="genSkill('${cid}')">스킬 생성</button>
+  `);
+}
+
+async function genSkill(cid){
+  const c=getC(cid);
+  const name=document.getElementById('nsName').value.trim();
+  const prompt=document.getElementById('nsPrompt').value.trim();
+  const type=document.querySelector('input[name="nsType"]:checked').value;
+  closeMo();showOv('새 스킬 생성 중...');
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:500,system:`Create ONE skill for "${c.name}" (${c.element}, ${c.raceName}).\nExisting: ${c.allSkills.map(s=>s.name).join(',')}\nRESPOND ONLY JSON:\n{"name":"${name||'Korean name'}","type":"${type}","cost":1-5,"damage":number,"cooldown":0-4,"description":"Korean mechanics","effect":"none|burn|freeze|poison|heal|shield|buff_atk|buff_def|debuff_atk|debuff_def|stun"}\n${type==='ultimate'?'Ultimate: cost4-5, cd3-4, high damage':''}. All Korean. Unique.`,messages:[{role:'user',content:prompt||'캐릭터에 어울리는 스킬 생성'}]})});
+    const d=await res.json();const t=d.content.map(c=>c.text||'').join('');
+    const sk=JSON.parse(t.replace(/```json|```/g,'').trim());
+    if(name)sk.name=name; // User's name takes priority
+    c.allSkills.push(sk);saveAll();renderAvail(cid);renderSlots(cid);
+    toast(`"${sk.name}" 획득!`);
+  }catch(e){toast('실패: '+e.message);}
+  finally{hideOv();}
+}
+
+// ===== RANK =====
+function updateRank(){
+  const r=S.rank,s=S.stats,rk=RANKS[r.ri];
+  document.getElementById('rI').textContent=rk.icon;
+  const rn=document.getElementById('rN');rn.textContent=rk.name;rn.style.color=rk.color;
+  document.getElementById('rT').textContent=r.ri<RANKS.length-1?`TIER ${['I','II','III','IV'][r.tier-1]||r.tier}`:'SUPREME';
+  document.getElementById('rF').style.width=Math.min(r.xp/rk.xp*100,100)+'%';
+  document.getElementById('rX').textContent=`${r.xp} / ${rk.xp} XP`;
+  document.getElementById('rsB').textContent=s.battles;
+  document.getElementById('rsW').textContent=s.wins;
+  document.getElementById('rsL').textContent=s.losses;
+  document.getElementById('rsR').textContent=s.battles?Math.round(s.wins/s.battles*100)+'%':'0%';
+  document.getElementById('rsS').textContent=s.maxStreak;
+  const tb=document.getElementById('topRB');tb.textContent=rk.name;tb.style.background=rk.color+'22';tb.style.color=rk.color;
+}
+function addXP(amt){
+  const r=S.rank;r.xp+=amt;
+  while(true){
+    const rk=RANKS[r.ri];
+    if(r.xp>=rk.xp){r.xp-=rk.xp;if(r.tier>1){r.tier--;}else{if(r.ri<RANKS.length-1){r.ri++;r.tier=RANKS[r.ri].tiers;toast('🎉 '+RANKS[r.ri].name+' 승급!');}else{r.xp=rk.xp;break;}}}else break;
+  }
+  saveAll();updateRank();
+}
+function addMXP(cid,xp){
+  const c=getC(cid);if(!c)return;
+  const race=S.races.find(r=>r.id===c.race);
+  let mod=1;if(race?.id==='human')mod=1.1;if(race?.id==='dragon')mod=.8;
+  c.mastery.xp+=Math.round(xp*mod);
+  const need=c.mastery.level*50+50;
+  while(c.mastery.xp>=need){c.mastery.xp-=need;c.mastery.level++;}
+  saveAll();
+}
+function updateMastery(){
+  const g=document.getElementById('mastG');
+  if(!S.chars.length){g.innerHTML='<div class="empty"><p style="font-size:12px">캐릭터를 생성하세요</p></div>';return;}
+  g.innerHTML=S.chars.map(c=>{
+    const need=c.mastery.level*50+50;const pct=Math.min(c.mastery.xp/need*100,100);
+    return`<div class="mcard"><div style="font-family:'Cinzel',serif;font-size:13px;font-weight:700;color:${elc(c.element)}">${c.raceIcon} ${c.name}</div><div style="font-size:10px;color:var(--t3);font-style:italic;margin-bottom:8px">${c.title}</div><div style="font-size:10px;color:var(--gold);font-weight:700;margin-bottom:4px">Lv.${c.mastery.level}</div><div style="height:3px;background:var(--bg);border-radius:2px;overflow:hidden;margin-bottom:4px"><div style="height:100%;width:${pct}%;background:linear-gradient(90deg,var(--goldd),var(--gold));border-radius:2px"></div></div><div style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--t3)">${c.mastery.wins}W ${c.mastery.losses}L · ${c.mastery.xp}/${need}XP</div></div>`;
+  }).join('');
+}
+
+// ===== COLLECTION =====
+function updateCol(){
+  const g=document.getElementById('colGrid'),f=document.getElementById('colFilters');
+  const els=['전체',...new Set(S.chars.map(c=>c.element))];
+  f.innerHTML=els.map(e=>`<button style="padding:5px 12px;background:var(--bg3);border:1px solid var(--bd);border-radius:6px;color:${e==='전체'?'var(--gold)':'var(--t3)'};font-size:10px;cursor:pointer;font-family:'Noto Sans KR',sans-serif" onclick="filterCol('${e}',this)">${e}</button>`).join('');
+  renderColCards(S.chars);
+}
+function filterCol(el,btn){
+  document.querySelectorAll('#colFilters button').forEach(b=>{b.style.color='var(--t3)';b.style.borderColor='var(--bd)';});
+  btn.style.color='var(--gold)';btn.style.borderColor='var(--gold)';
+  renderColCards(el==='전체'?S.chars:S.chars.filter(c=>c.element===el));
+}
+function renderColCards(chars){
+  const g=document.getElementById('colGrid');
+  if(!chars.length){g.innerHTML='<div class="empty"><p style="font-size:12px">캐릭터가 없습니다</p></div>';return;}
+  g.innerHTML=chars.map(c=>`<div class="ccard" onclick="viewCD('${c.id}')"><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-family:'Cinzel',serif;font-size:14px;font-weight:700;color:${elc(c.element)}">${c.name}</span><span style="padding:1px 6px;border-radius:3px;font-size:8px;font-weight:700;background:${elc(c.element)}22;color:${elc(c.element)}">${c.element}</span></div><div style="font-size:10px;color:var(--t3);font-style:italic">"${c.title}"</div><div style="font-size:9px;color:var(--t3);margin-bottom:8px">${c.raceIcon} ${c.raceName} · Lv.${c.mastery.level}</div><div style="display:flex;gap:8px;font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--t3)">HP<span style="color:var(--t2)">${c.stats.HP}</span> ATK<span style="color:var(--t2)">${c.stats.ATK}</span> DEF<span style="color:var(--t2)">${c.stats.DEF}</span></div><div style="display:flex;gap:6px;margin-top:10px"><button class="btn btnsm btn2" onclick="event.stopPropagation();navigator.clipboard.writeText(JSON.stringify(getC('${c.id}'),null,2));toast('JSON 복사!')">JSON</button><button class="btn btnsm btn3" onclick="event.stopPropagation();delChar('${c.id}')">삭제</button></div></div>`).join('');
+}
+function viewCD(id){
+  const c=getC(id);if(!c)return;const ec=elc(c.element);
+  openMo(`<div style="margin-bottom:8px"><span style="padding:2px 8px;border-radius:6px;background:${ec}22;color:${ec};font-size:10px;font-weight:700">${c.element}</span><span style="margin-left:6px;font-size:10px;color:var(--t3)">${c.raceIcon} ${c.raceName}</span></div><h2 style="font-family:'Cinzel',serif;color:${ec};font-size:20px">${c.name}</h2><p style="font-style:italic;color:var(--t2);font-size:12px;margin-bottom:10px">"${c.title}"</p><p style="color:var(--t2);font-size:12px;line-height:1.7;border-left:2px solid ${ec};padding-left:10px;margin-bottom:12px">${c.description}</p>${c.lore?`<p style="color:var(--t3);font-size:11px;line-height:1.6;margin-bottom:12px">${c.lore}</p>`:''}<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:12px">${Object.entries(c.stats).map(([k,v])=>`<div style="background:var(--bg);border-radius:6px;padding:8px;text-align:center"><div style="font-size:8px;color:var(--t3)">${k}</div><div style="font-family:'Cinzel',serif;font-size:16px;font-weight:900;color:var(--goldb)">${v}${k==='CRIT'?'%':''}</div></div>`).join('')}</div><div style="font-size:9px;color:var(--gold);font-weight:700;margin-bottom:4px">패시브 — ${c.passive.name}</div><p style="font-size:11px;color:var(--t2);margin-bottom:12px">${c.passive.description}</p><div style="font-size:9px;color:var(--gold);font-weight:700;margin-bottom:6px">스킬 (${c.allSkills.length})</div>${c.allSkills.map(s=>`<div style="background:var(--bg);border-radius:6px;padding:8px 10px;margin-bottom:3px"><div style="display:flex;justify-content:space-between"><span style="font-size:12px;font-weight:700">${s.name}</span><span style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--goldd)">⬥${s.cost} ${s.damage?'DMG:'+s.damage:''} CD:${s.cooldown}T</span></div><div style="font-size:10px;color:var(--t3);margin-top:2px">${s.description}</div></div>`).join('')}<div style="margin-top:12px;font-size:10px;color:var(--t3)">마스터리 Lv.${c.mastery.level} · ${c.mastery.wins}W ${c.mastery.losses}L</div>`);
+}
+function delChar(id){const c=getC(id);if(!c||!confirm(c.name+' 삭제?'))return;S.chars=S.chars.filter(ch=>ch.id!==id);saveAll();updateCol();updateDDs();updateMastery();toast(c.name+' 삭제');}
+
+// ===== FRIENDS =====
+function renderFriends(){
+  const list=document.getElementById('friendList');
+  if(!S.friends.length){list.innerHTML='<div class="empty"><p style="font-size:12px">아직 친구가 없습니다</p></div>';return;}
+  list.innerHTML=S.friends.map((f,i)=>{
+    const online=Math.random()>.5;
+    return`<div class="friend-item"><div class="friend-info"><div class="friend-status ${online?'online':'offline'}"></div><div><div class="friend-name">${f.name||f.id}</div><div class="friend-rank" style="color:${RANKS[f.rankIdx||0].color}">${RANKS[f.rankIdx||0].icon} ${RANKS[f.rankIdx||0].name}</div></div></div><div class="friend-actions">${online?`<button class="btn btnsm btn1" onclick="friendDuel(${i})">결투</button>`:''}<button class="btn btnsm btn3" onclick="removeFriend(${i})">삭제</button></div></div>`;
+  }).join('');
+}
+
+function copyMyID(){navigator.clipboard.writeText(S.uid);toast('ID 복사됨: '+S.uid);}
+
+function addFriend(){
+  const id=document.getElementById('addFriendInput').value.trim();
+  if(!id){toast('ID를 입력하세요!');return;}
+  if(id===S.uid){toast('자기 자신은 추가할 수 없습니다!');return;}
+  if(S.friends.find(f=>f.id===id)){toast('이미 추가된 친구입니다!');return;}
+  // Simulate friend (in real app, would verify via server)
+  S.friends.push({
+    id,
+    name:'Player-'+id.slice(-4),
+    rankIdx:Math.floor(Math.random()*5),
+    addedAt:new Date().toISOString()
+  });
+  document.getElementById('addFriendInput').value='';
+  saveAll();renderFriends();
+  toast('친구 추가 완료!');
+}
+
+function removeFriend(i){
+  if(!confirm('친구를 삭제하시겠습니까?'))return;
+  S.friends.splice(i,1);saveAll();renderFriends();toast('친구 삭제됨');
+}
+
+function friendDuel(friendIdx){
+  const friend=S.friends[friendIdx];
+  if(!S.chars.length){toast('캐릭터를 먼저 생성하세요!');return;}
+  // Switch to battle tab and auto-start
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('on'));
+  document.getElementById('t-battle').classList.add('on');
+  document.querySelectorAll('.nav button')[4].classList.add('on');
+  updateDDs();
+  
+  document.getElementById('matchStatus').innerHTML=`<span style="color:var(--gold)">⚔ ${friend.name}과(와) 결투 대기 중 — 캐릭터를 선택하고 대전을 시작하세요</span>`;
+  // Mark it as friend duel
+  window._friendDuel=friend;
+}
+
+// ===== BATTLE =====
+let BS=null;
+
+function startMatch(){
+  const cid=document.getElementById('btDD').value;
+  if(!cid){toast('캐릭터를 선택하세요!');return;}
+  const c=getC(cid);
+  if(!c.equippedSkills.filter(Boolean).length){toast('스킬을 장착하세요!');return;}
+  
+  const btn=document.getElementById('matchBtn');
+  btn.disabled=true;btn.classList.add('searching');btn.textContent='매칭 검색 중...';
+  
+  const isFriendDuel=!!window._friendDuel;
+  const statusEl=document.getElementById('matchStatus');
+  
+  if(isFriendDuel){
+    statusEl.innerHTML='<span style="color:var(--nature)">👥 친구와 매칭 중...</span>';
+  } else {
+    statusEl.innerHTML='<span style="color:var(--thunder)">🔍 실제 플레이어 검색 중...</span>';
+    setTimeout(()=>{statusEl.innerHTML='<span style="color:var(--t3)">플레이어를 찾지 못했습니다. AI 상대 생성 중...</span>';},1200);
+  }
+
+  setTimeout(()=>{
+    btn.disabled=false;btn.classList.remove('searching');btn.textContent='대전 시작';
+    statusEl.innerHTML='';
+    
+    const isVsPlayer=isFriendDuel||Math.random()>.7; // 30% chance simulated player match
+    startBattle(c, isVsPlayer, isFriendDuel?window._friendDuel:null);
+    window._friendDuel=null;
+  },isFriendDuel?800:2000+Math.random()*1500);
+}
+
+function genEnemy(pc,isPlayer,friend){
+  const names=['카엘','미라','드라코닉','노바','크로노스','헬리아','벨라스','제피로스','모르간','셀레스','아르테스','루시안'];
+  const titles=['그림자 사냥꾼','별의 파괴자','심연의 방랑자','폭풍의 검','달빛 마녀','용의 후예','시간의 감시자'];
+  const els=Object.keys(EL);
+  const ri=Math.floor(Math.random()*S.races.length);
+  const race=S.races[ri];const el=els[Math.floor(Math.random()*els.length)];
+  const sc=.85+Math.random()*.3;
+  return{
+    name:friend?friend.name:isPlayer?('P-'+Math.random().toString(36).slice(2,6).toUpperCase()):names[Math.floor(Math.random()*names.length)],
+    title:titles[Math.floor(Math.random()*titles.length)],
+    element:el,raceName:race.name,raceIcon:race.icon,
+    isPlayer:isPlayer,
+    stats:{HP:Math.round(pc.stats.HP*sc),ATK:Math.round(pc.stats.ATK*(.8+Math.random()*.4)),DEF:Math.round(pc.stats.DEF*(.8+Math.random()*.4)),SPD:Math.round(pc.stats.SPD*(.8+Math.random()*.4)),CRIT:Math.round(pc.stats.CRIT*(.8+Math.random()*.4))},
+    skills:genESkills()
+  };
+}
+function genESkills(){
+  const an=['질풍참','화염탄','빙결창','독아','뇌격','암흑강타','성스러운 일격','대지분노','선풍각'];
+  const dn=['철벽','마법장벽','재생의 빛','대지보호'];
+  const un=['천벌','최후심판','절멸파동','시공붕괴','종말의 불꽃'];
+  const ef=['none','burn','freeze','poison','stun'];
+  return[
+    {name:an[Math.floor(Math.random()*an.length)],type:'attack',cost:1,damage:Math.round(40+Math.random()*40),cooldown:0,description:'기본 공격',effect:'none'},
+    {name:an[Math.floor(Math.random()*an.length)]+'·강',type:'attack',cost:2,damage:Math.round(60+Math.random()*50),cooldown:1,description:'강화 공격',effect:ef[Math.floor(Math.random()*ef.length)]},
+    {name:dn[Math.floor(Math.random()*dn.length)],type:'defense',cost:2,damage:0,cooldown:2,description:'방어/회복',effect:Math.random()>.5?'heal':'shield'},
+    {name:un[Math.floor(Math.random()*un.length)],type:'ultimate',cost:4,damage:Math.round(100+Math.random()*80),cooldown:3,description:'궁극기',effect:ef[Math.floor(Math.random()*ef.length)]},
+  ];
+}
+
+function startBattle(pc,isPlayer,friend){
+  document.getElementById('matchCard').style.display='none';
+  document.getElementById('arena').classList.add('on');
+  document.getElementById('bResult').classList.remove('on');
+  const enemy=genEnemy(pc,isPlayer,friend);
+  const pSkills=pc.equippedSkills.filter(Boolean).map(n=>pc.allSkills.find(s=>s.name===n)).filter(Boolean);
+  BS={pc,enemy,p:{hp:pc.stats.HP,mhp:pc.stats.HP,mp:3,mmp:8,st:[],cd:{}},e:{hp:enemy.stats.HP,mhp:enemy.stats.HP,mp:3,mmp:8,st:[],cd:{}},pSkills,round:1,myTurn:pc.stats.SPD>=enemy.stats.SPD,log:[],done:false,isPlayer};
+  addLog('sys',`⚔ ${isPlayer?'👥 플레이어':'🤖 AI'} 대전: ${pc.name} vs ${enemy.name}`);
+  renderBt();
+  if(!BS.myTurn)setTimeout(()=>eTurn(),800);
+}
+
+function renderBt(){
+  if(!BS)return;
+  document.getElementById('aRound').textContent='ROUND '+BS.round;
+  document.getElementById('aTurn').textContent=BS.myTurn?'내 턴':'상대 턴';
+  document.getElementById('pfn').textContent=BS.pc.name;document.getElementById('pft').textContent=BS.pc.title;
+  document.getElementById('pfh').textContent=Math.max(0,BS.p.hp);document.getElementById('pfmh').textContent=BS.p.mhp;
+  document.getElementById('pfhb').style.width=Math.max(0,BS.p.hp/BS.p.mhp*100)+'%';
+  document.getElementById('pfmp').textContent=BS.p.mp;
+  document.getElementById('pfst').innerHTML=BS.p.st.map(s=>`<span style="font-size:8px;padding:1px 4px;background:var(--bg3);border-radius:2px;color:var(--t3)">${s}</span>`).join('');
+  document.getElementById('efn').textContent=BS.enemy.name+(BS.isPlayer?' 👤':'');
+  document.getElementById('eft').textContent=BS.enemy.title;
+  document.getElementById('efh').textContent=Math.max(0,BS.e.hp);document.getElementById('efmh').textContent=BS.e.mhp;
+  document.getElementById('efhb').style.width=Math.max(0,BS.e.hp/BS.e.mhp*100)+'%';
+  document.getElementById('efmp').textContent=BS.e.mp;
+  document.getElementById('efst').innerHTML=BS.e.st.map(s=>`<span style="font-size:8px;padding:1px 4px;background:var(--bg3);border-radius:2px;color:var(--t3)">${s}</span>`).join('');
+  document.getElementById('pFC').classList.toggle('ct',BS.myTurn);
+  document.getElementById('eFC').classList.toggle('ct',!BS.myTurn);
+  document.getElementById('bSkills').innerHTML=BS.pSkills.map((s,i)=>{
+    const cd=(BS.p.cd[s.name]||0)>0;const nomp=BS.p.mp<s.cost;const dis=!BS.myTurn||cd||nomp||BS.done;
+    return`<button class="bsk" ${dis?'disabled':''} onclick="pUse(${i})"><div style="font-size:11px;font-weight:700">${s.name}${cd?' (CD:'+(BS.p.cd[s.name])+'T)':''}</div><div style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--t3)">⬥${s.cost} ${s.damage?'DMG:'+s.damage:''}</div></button>`;
+  }).join('');
+  renderLog();
+}
+
+function addLog(t,m){BS.log.push({t,m});}
+function renderLog(){document.getElementById('bLog').innerHTML=BS.log.map(l=>`<div class="le ${l.t}">${l.m}</div>`).join('');document.getElementById('bLog').scrollTop=99999;}
+
+function calcDmg(atk,def,sd,crit){let d=Math.round((atk*.5+sd)*(100/(100+def)));const cr=Math.random()*100<crit;if(cr)d=Math.round(d*1.5);return{d,cr};}
+
+function applyFx(fx,tgt,ts,src){
+  const fxMap={burn:['🔥화상','dmg'],freeze:['🧊빙결','buff'],poison:['☠️중독','dmg'],stun:['⚡기절','buff'],heal:null,shield:['🛡️보호막','buff'],buff_atk:['⚔️공격↑','buff'],buff_def:['🛡️방어↑','buff'],debuff_atk:['💔공격↓','dmg'],debuff_def:['💔방어↓','dmg']};
+  if(fx==='heal'){const a=Math.round(src.stats?src.stats.DEF*.5+30:40);ts.hp=Math.min(ts.hp+a,ts.mhp);addLog('heal',`${src.name||src} HP+${a}`);return;}
+  const info=fxMap[fx];if(!info)return;
+  ts.st.push(info[0]);addLog(info[1],`${tgt} ${info[0]}!`);
+}
+function procSt(name,st){
+  const ns=[];
+  for(const s of st.st){
+    if(s.includes('화상')){st.hp-=15;addLog('dmg',`${name} 화상 -15`);}
+    else if(s.includes('중독')){st.hp-=12;addLog('dmg',`${name} 독 -12`);}
+    if(s.includes('빙결')||s.includes('기절'))continue;
+    if(s.includes('보호막')||s.includes('공격↑')||s.includes('방어↑')){ns.push(s);continue;}
+    if((s.includes('화상')||s.includes('중독'))&&Math.random()>.4)ns.push(s);
+  }
+  st.st=ns;
+}
+
+function pUse(i){
+  if(!BS||!BS.myTurn||BS.done)return;
+  const sk=BS.pSkills[i];if(!sk||BS.p.mp<sk.cost||(BS.p.cd[sk.name]||0)>0)return;
+  BS.p.mp-=sk.cost;BS.p.cd[sk.name]=sk.cooldown;
+  if(sk.damage>0){
+    let atk=BS.pc.stats.ATK;if(BS.p.st.some(s=>s.includes('공격↑')))atk*=1.3;
+    let def=BS.enemy.stats.DEF;if(BS.e.st.some(s=>s.includes('방어↓')))def*=.7;if(BS.e.st.some(s=>s.includes('보호막')))def*=1.5;
+    const{d,cr}=calcDmg(atk,def,sk.damage,BS.pc.stats.CRIT);BS.e.hp-=d;
+    addLog('dmg',`${BS.pc.name}의 ${sk.name}! ${d} 피해${cr?' 💥크리티컬!':''}`);
+  }else{addLog('buff',`${BS.pc.name} ${sk.name} 사용!`);}
+  if(sk.effect&&sk.effect!=='none'){
+    if(['heal','shield','buff_atk','buff_def'].includes(sk.effect))applyFx(sk.effect,BS.pc.name,BS.p,BS.pc);
+    else applyFx(sk.effect,BS.enemy.name,BS.e,BS.pc);
+  }
+  if(BS.e.hp<=0){endBt(true);return;}
+  Object.keys(BS.p.cd).forEach(k=>{if(BS.p.cd[k]>0)BS.p.cd[k]--;});
+  BS.p.mp=Math.min(BS.p.mp+1,BS.p.mmp);procSt(BS.pc.name,BS.p);
+  if(BS.p.hp<=0){endBt(false);return;}
+  BS.myTurn=false;BS.round++;renderBt();setTimeout(()=>eTurn(),800);
+}
+
+function eTurn(){
+  if(!BS||BS.done)return;
+  if(BS.e.st.some(s=>s.includes('기절')||s.includes('빙결'))){
+    addLog('sys',BS.enemy.name+' 행동불능!');
+    BS.e.st=BS.e.st.filter(s=>!s.includes('기절')&&!s.includes('빙결'));
+    BS.myTurn=true;renderBt();return;
+  }
+  const avail=BS.enemy.skills.filter(s=>BS.e.mp>=s.cost&&(BS.e.cd[s.name]||0)<=0);
+  if(!avail.length){addLog('sys',BS.enemy.name+' MP 부족 대기');BS.e.mp=Math.min(BS.e.mp+2,BS.e.mmp);BS.myTurn=true;renderBt();return;}
+  let sk;
+  if(BS.e.hp<BS.e.mhp*.3&&avail.find(s=>s.type==='defense'))sk=avail.find(s=>s.type==='defense');
+  else sk=avail.sort((a,b)=>b.damage-a.damage)[0];
+  BS.e.mp-=sk.cost;BS.e.cd[sk.name]=sk.cooldown;
+  if(sk.damage>0){
+    let atk=BS.enemy.stats.ATK;if(BS.e.st.some(s=>s.includes('공격↑')))atk*=1.3;
+    let def=BS.pc.stats.DEF;if(BS.p.st.some(s=>s.includes('방어↓')))def*=.7;if(BS.p.st.some(s=>s.includes('보호막')))def*=1.5;
+    const{d,cr}=calcDmg(atk,def,sk.damage,BS.enemy.stats.CRIT);BS.p.hp-=d;
+    addLog('dmg',`${BS.enemy.name}의 ${sk.name}! ${d} 피해${cr?' 💥크리티컬!':''}`);
+  }else{addLog('buff',`${BS.enemy.name} ${sk.name} 사용!`);}
+  if(sk.effect&&sk.effect!=='none'){
+    if(['heal','shield','buff_atk','buff_def'].includes(sk.effect))applyFx(sk.effect,BS.enemy.name,BS.e,BS.enemy);
+    else applyFx(sk.effect,BS.pc.name,BS.p,BS.enemy);
+  }
+  if(BS.p.hp<=0){endBt(false);return;}
+  Object.keys(BS.e.cd).forEach(k=>{if(BS.e.cd[k]>0)BS.e.cd[k]--;});
+  BS.e.mp=Math.min(BS.e.mp+1,BS.e.mmp);procSt(BS.enemy.name,BS.e);
+  if(BS.e.hp<=0){endBt(true);return;}
+  BS.myTurn=true;renderBt();
+}
+
+function endBt(win){
+  BS.done=true;
+  const xp=win?(BS.isPlayer?45:30)+Math.round(Math.random()*20):(BS.isPlayer?15:10);
+  const mxp=win?(BS.isPlayer?35:25)+Math.round(Math.random()*15):(BS.isPlayer?12:8);
+  S.stats.battles++;
+  if(win){S.stats.wins++;S.stats.streak++;if(S.stats.streak>S.stats.maxStreak)S.stats.maxStreak=S.stats.streak;BS.pc.mastery.wins++;}
+  else{S.stats.losses++;S.stats.streak=0;BS.pc.mastery.losses++;}
+  addXP(xp);addMXP(BS.pc.id,mxp);saveAll();
+  setTimeout(()=>{
+    document.getElementById('arena').classList.remove('on');
+    const r=document.getElementById('bResult');r.className=`bresult on ${win?'win':'lose'}`;
+    document.getElementById('brT').textContent=win?'🏆 승리!':'💀 패배...';
+    document.getElementById('brD').textContent=`${BS.pc.name} vs ${BS.enemy.name}${BS.isPlayer?' (플레이어)':' (AI)'}`;
+    document.getElementById('brX').textContent=`+${xp} 랭크XP · +${mxp} 마스터리XP${BS.isPlayer?' (대인전 보너스!)':''}`;
+  },600);
+  renderBt();
+}
+
+function resetBattle(){
+  BS=null;
+  document.getElementById('matchCard').style.display='block';
+  document.getElementById('arena').classList.remove('on');
+  document.getElementById('bResult').className='bresult';
+  document.getElementById('bLog').innerHTML='';
+  document.getElementById('matchStatus').innerHTML='';
+}
+
+// ===== SKILL ATTRIBUTE SYSTEM =====
+const SKILL_ATTRS={physical:{name:'물리',icon:'⚔',color:'#ff7043'},mental:{name:'정신',icon:'🧠',color:'#ce93d8'},elemental:{name:'원소',icon:'🌀',color:'#4fc3f7'},buff:{name:'버프',icon:'🛡',color:'#81c784'}};
+const RACE_SA_MOD={human:{physical:1,mental:1,elemental:1,buff:1.2},elf:{physical:1.15,mental:.8,elemental:.9,buff:1.1},dwarf:{physical:.85,mental:1.1,elemental:1,buff:1},demon:{physical:1,mental:.9,elemental:1.1,buff:.7},angel:{physical:1,mental:.85,elemental:.9,buff:1.2},undead:{physical:1.1,mental:.5,elemental:1,buff:.8},dragon:{physical:.85,mental:.9,elemental:.85,buff:.9},spirit:{physical:1.2,mental:.8,elemental:.7,buff:1.1}};
+const STATUS_SA_MOD={'🛡️보호막':{physical:.6,mental:1,elemental:.8,buff:1},'💔방어↓':{physical:1.25,mental:1,elemental:1.1,buff:1},'⚡기절':{physical:1,mental:1.3,elemental:1,buff:1},'🔥화상':{physical:1,mental:1,elemental:1.15,buff:1},'🧊빙결':{physical:1.2,mental:1,elemental:.8,buff:1},'☠️중독':{physical:1,mental:1.1,elemental:1,buff:.85}};
+
+function calcSADmg(atk,def,sd,crit,sa,tgtRace,tgtSt){
+  let d=Math.round((atk*.5+sd)*(100/(100+def)));
+  const rm=RACE_SA_MOD[tgtRace];if(rm&&rm[sa])d=Math.round(d*rm[sa]);
+  for(const st of tgtSt){const sm=STATUS_SA_MOD[st];if(sm&&sm[sa])d=Math.round(d*sm[sa]);}
+  const cr=Math.random()*100<crit;if(cr)d=Math.round(d*1.5);return{d:Math.max(1,d),cr};
+}
+
+// Patch forge to include skillAttr in AI prompt
+const _origForge=forgeChar;
+forgeChar=async function(){
+  const name=document.getElementById('fName').value.trim();
+  const prompt=document.getElementById('fPrompt').value.trim();
+  const race=S.races.find(r=>r.id===S.selRace);
+  if(!name){toast('이름!');return;}if(!race){toast('종족!');return;}
+  showOv('AI가 캐릭터를 창조하는 중...');
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1800,
+      system:`Create a character for "AI Card Battle" in Aetheria.\nRace: ${race.name} (${race.trait})\nRESPOND ONLY JSON:\n{"name":"${name}","title":"칭호(Korean,4-8자)","element":"화염|빙결|자연|암흑|신성|뇌전|바람|대지|독|무속성","description":"배경(Korean,2-3문장)","lore":"스토리(3문장)","stats":{"HP":800-1500,"ATK":60-150,"DEF":40-120,"SPD":30-100,"CRIT":5-35},"passive":{"name":"Korean","description":"Korean"},"skills":[{"name":"Korean","type":"attack|defense|support|special|ultimate","skillAttr":"physical|mental|elemental|buff","cost":1-5,"damage":number,"cooldown":0-4,"description":"Korean","effect":"none|burn|freeze|poison|heal|shield|buff_atk|buff_def|debuff_atk|debuff_def|stun"}]}\nskillAttr: attack->physical/elemental, defense/support->buff, special->mental/elemental, ultimate->any\n5 skills: 2attack,1def/sup,1special,1ultimate(cost4-5,cd3-4). Korean.`,
+      messages:[{role:'user',content:`이름:${name}\n종족:${race.name}\n컨셉:${prompt||'자유'}`}]})});
+    if(!res.ok)throw new Error('API:'+res.status);
+    const d=await res.json();const ch=JSON.parse(d.content.map(c=>c.text||'').join('').replace(/```json|```/g,'').trim());
+    const m=race.mod;ch.stats.HP=Math.round(ch.stats.HP*m.HP);ch.stats.ATK=Math.round(ch.stats.ATK*m.ATK);ch.stats.DEF=Math.round(ch.stats.DEF*m.DEF);ch.stats.SPD=Math.round(ch.stats.SPD*m.SPD);ch.stats.CRIT=Math.round(ch.stats.CRIT*m.CRIT);
+    ch.race=race.id;ch.raceName=race.name;ch.raceIcon=race.icon;ch.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    ch.mastery={level:1,xp:0,wins:0,losses:0};ch.equippedSkills=ch.skills.slice(0,6).map(s=>s.name);ch.allSkills=[...ch.skills];ch.createdAt=new Date().toISOString();
+    ch.allSkills.forEach(sk=>{if(!sk.skillAttr)sk.skillAttr=sk.type==='attack'?'physical':sk.type==='defense'||sk.type==='support'?'buff':'elemental';});
+    S.chars.push(ch);saveAll();renderPreview(ch);updateDDs();toast(ch.name+' 생성!');
+  }catch(e){toast('실패: '+e.message);}finally{hideOv();}
+};
+
+// ===== PORTRAIT GENERATOR =====
+function hashStr(s){let h=0;for(let i=0;i<s.length;i++)h=((h<<5)-h)+s.charCodeAt(i);return Math.abs(h);}
+function seedRng(s){return()=>{s=(s*16807)%2147483647;return(s-1)/2147483646;};}
+function hexA(hex,a){const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);return`rgba(${r},${g},${b},${a})`;}
+
+function generatePortrait(char,size){
+  size=size||180;const cv=document.createElement('canvas');cv.width=size;cv.height=size;
+  const ctx=cv.getContext('2d');const ec=elc(char.element);const rng=seedRng(hashStr(char.id||char.name));
+  // BG
+  const bg=ctx.createRadialGradient(size/2,size/2,10,size/2,size/2,size*.7);
+  bg.addColorStop(0,hexA(ec,.3));bg.addColorStop(.6,hexA(ec,.08));bg.addColorStop(1,'#0a0a12');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,size,size);
+  // Patterns
+  ctx.globalAlpha=.15;const race=char.race||'human';
+  if(race==='elf'||race==='spirit'){for(let i=0;i<8;i++){ctx.beginPath();ctx.arc(size/2,size/2,20+i*12,rng()*6.28,rng()*6.28+3.14);ctx.strokeStyle=ec;ctx.lineWidth=1;ctx.stroke();}}
+  else if(race==='dwarf'||race==='dragon'){for(let i=0;i<6;i++){const s=30+i*14;ctx.strokeStyle=ec;ctx.lineWidth=1.5;ctx.strokeRect(size/2-s/2+rng()*10-5,size/2-s/2+rng()*10-5,s,s);}}
+  else if(race==='demon'||race==='undead'){for(let i=0;i<12;i++){const a=rng()*6.28;const r2=30+rng()*50;ctx.beginPath();ctx.moveTo(size/2,size/2);ctx.lineTo(size/2+Math.cos(a)*r2,size/2+Math.sin(a)*r2);ctx.strokeStyle=ec;ctx.lineWidth=2;ctx.stroke();}}
+  else if(race==='angel'){for(let i=0;i<20;i++){ctx.beginPath();ctx.arc(rng()*size,rng()*size,rng()*3+1,0,6.28);ctx.fillStyle=ec;ctx.fill();}}
+  else{for(let i=0;i<6;i++){ctx.beginPath();ctx.moveTo(rng()*size,rng()*size);ctx.lineTo(rng()*size,rng()*size);ctx.lineTo(rng()*size,rng()*size);ctx.closePath();ctx.strokeStyle=ec;ctx.lineWidth=1;ctx.stroke();}}
+  ctx.globalAlpha=1;
+  // Figure
+  const fg=ctx.createLinearGradient(size/2-30,size*.2,size/2+30,size*.8);
+  fg.addColorStop(0,hexA(ec,.5));fg.addColorStop(.5,hexA(ec,.85));fg.addColorStop(1,hexA(ec,.4));
+  ctx.fillStyle=fg;ctx.beginPath();ctx.arc(size/2,size*.3,size*.11,0,6.28);ctx.fill();
+  ctx.beginPath();ctx.moveTo(size/2-size*.14,size*.42);ctx.lineTo(size/2+size*.14,size*.42);ctx.lineTo(size/2+size*.11,size*.76);ctx.lineTo(size/2-size*.11,size*.76);ctx.closePath();ctx.fill();
+  // Glow
+  ctx.shadowColor=ec;ctx.shadowBlur=15;ctx.beginPath();ctx.arc(size/2,size*.33,size*.05,0,6.28);ctx.fillStyle=hexA(ec,.4);ctx.fill();ctx.shadowBlur=0;
+  // Particles
+  ctx.globalAlpha=.5;for(let i=0;i<12;i++){const a=rng()*6.28;const r2=35+rng()*45;ctx.beginPath();ctx.arc(size/2+Math.cos(a)*r2,size/2+Math.sin(a)*r2,rng()*2+.5,0,6.28);ctx.fillStyle=ec;ctx.fill();}ctx.globalAlpha=1;
+  // Name
+  ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(4,size-28,size-8,22);
+  ctx.font='bold 10px Cinzel,serif';ctx.fillStyle=ec;ctx.textAlign='center';ctx.fillText(char.name,size/2,size-12);
+  ctx.font='12px sans-serif';ctx.fillText(char.raceIcon||'⚔',size-16,16);
+  return cv;
+}
+
+function generateSkillCard(skill,element,sz){
+  sz=sz||160;const cv=document.createElement('canvas');cv.width=sz;cv.height=Math.round(sz*1.4);
+  const ctx=cv.getContext('2d');const h=cv.height;
+  const sa=skill.skillAttr||'physical';const sac=SKILL_ATTRS[sa]?.color||'#888';const ec=elc(element);
+  const rng=seedRng(hashStr(skill.name));
+  // BG
+  const bg=ctx.createLinearGradient(0,0,0,h);bg.addColorStop(0,hexA(sac,.2));bg.addColorStop(.5,'#0d0d16');bg.addColorStop(1,hexA(ec,.12));
+  ctx.fillStyle=bg;ctx.fillRect(0,0,sz,h);
+  ctx.strokeStyle=hexA(sac,.4);ctx.lineWidth=2;ctx.strokeRect(1,1,sz-2,h-2);
+  // Art
+  ctx.globalAlpha=.4;
+  if(skill.type==='attack'){for(let i=0;i<8;i++){const a=rng()*6.28;ctx.beginPath();ctx.moveTo(sz/2,h*.25);ctx.lineTo(sz/2+Math.cos(a)*(25+rng()*25),h*.25+Math.sin(a)*(25+rng()*25));ctx.strokeStyle=hexA(sac,.6);ctx.lineWidth=2;ctx.stroke();}}
+  else if(skill.type==='ultimate'){const g=ctx.createRadialGradient(sz/2,h*.25,3,sz/2,h*.25,50);g.addColorStop(0,hexA(sac,.7));g.addColorStop(1,'transparent');ctx.fillStyle=g;ctx.fillRect(0,0,sz,h*.45);}
+  else{for(let i=0;i<4;i++){ctx.beginPath();ctx.arc(sz/2,h*.25,12+i*10,0,6.28);ctx.strokeStyle=hexA(sac,.3);ctx.lineWidth=1.5;ctx.stroke();}}
+  ctx.globalAlpha=1;
+  // Badge
+  ctx.fillStyle=hexA(sac,.12);ctx.fillRect(6,h*.47,sz-12,16);
+  ctx.font='bold 8px JetBrains Mono,monospace';ctx.fillStyle=sac;ctx.textAlign='center';
+  ctx.fillText(`${SKILL_ATTRS[sa]?.icon||''} ${SKILL_ATTRS[sa]?.name||sa}`,sz/2,h*.47+11);
+  // Name
+  ctx.font='bold 12px Noto Sans KR,sans-serif';ctx.fillStyle='#ddd';ctx.fillText(skill.name,sz/2,h*.56);
+  ctx.font='9px JetBrains Mono,monospace';ctx.fillStyle='#7a7588';
+  ctx.fillText(`⬥${skill.cost} ${skill.damage?'DMG:'+skill.damage:''} CD:${skill.cooldown}T`,sz/2,h*.63);
+  return cv;
+}
+
+// Patch battle damage to use SA system
+const _origCalcDmg=calcDmg;
+calcDmg=function(atk,def,sd,crit,sa,tRace,tSt){
+  if(sa)return calcSADmg(atk,def,sd,crit,sa,tRace||'human',tSt||[]);
+  return _origCalcDmg(atk,def,sd,crit);
+};
+
+// Patch enemy skills to include skillAttr
+const _origGenESkills=genESkills;
+genESkills=function(){
+  const sk=_origGenESkills();
+  const sas=['physical','mental','elemental'];
+  sk.forEach(s=>{s.skillAttr=s.type==='defense'?'buff':sas[Math.floor(Math.random()*sas.length)];});
+  return sk;
+};
+
+// Patch battle pUse to show SA in log
+const _origPUse=pUse;
+pUse=function(i){
+  if(!BS||!BS.myTurn||BS.done)return;
+  const sk=BS.pSkills[i];if(!sk||BS.p.mp<sk.cost||(BS.p.cd[sk.name]||0)>0)return;
+  BS.p.mp-=sk.cost;BS.p.cd[sk.name]=sk.cooldown;
+  const sa=sk.skillAttr||'physical';const saI=SKILL_ATTRS[sa];
+  if(sk.damage>0){
+    let atk=BS.pc.stats.ATK;if(BS.p.st.some(s=>s.includes('공격↑')))atk*=1.3;
+    let def=BS.enemy.stats.DEF;if(BS.e.st.some(s=>s.includes('방어↓')))def*=.7;if(BS.e.st.some(s=>s.includes('보호막')))def*=1.5;
+    const{d,cr}=calcSADmg(atk,def,sk.damage,BS.pc.stats.CRIT,sa,BS.enemy.race,BS.e.st);
+    BS.e.hp-=d;addLog('dmg',`${BS.pc.name} [${saI.icon}${saI.name}] ${sk.name}! ${d}피해${cr?' 💥':''}`);
+  }else addLog('buff',`${BS.pc.name} ${sk.name} [${saI.icon}${saI.name}]`);
+  if(sk.effect&&sk.effect!=='none'){if(['heal','shield','buff_atk','buff_def'].includes(sk.effect))applyFx(sk.effect,BS.pc.name,BS.p,BS.pc);else applyFx(sk.effect,BS.enemy.name,BS.e,BS.pc);}
+  if(BS.e.hp<=0){endBt(true);return;}
+  Object.keys(BS.p.cd).forEach(k=>{if(BS.p.cd[k]>0)BS.p.cd[k]--;});
+  BS.p.mp=Math.min(BS.p.mp+1,BS.p.mmp);procSt(BS.pc.name,BS.p);if(BS.p.hp<=0){endBt(false);return;}
+  BS.myTurn=false;BS.round++;renderBt();setTimeout(()=>eTurn(),800);
+};
+
+// Patch skill gen to include skillAttr selection
+const _origOpenNewSkill=openNewSkill;
+openNewSkill=function(){
+  const cid=document.getElementById('skDD').value;if(!cid)return;
+  openMo(`<h2 style="font-family:'Cinzel',serif;font-size:18px;color:var(--gold);margin-bottom:12px">새 스킬 생성</h2>
+    <div class="lbl">스킬 이름 (선택)</div><input class="inp" id="nsName" placeholder="비워두면 AI가 생성">
+    <div style="height:8px"></div><div class="lbl">스킬 컨셉</div><textarea class="inp" id="nsPrompt" placeholder="예: 적 정신을 공격하는 환각"></textarea>
+    <div style="height:8px"></div><div class="lbl">스킬 타입</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin:4px 0">${['attack','defense','support','special','ultimate'].map((t,i)=>`<label style="font-size:10px"><input type="radio" name="nsType" value="${t}" ${i===0?'checked':''}> ${t}</label>`).join('')}</div>
+    <div style="height:8px"></div><div class="lbl">스킬 속성</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:4px 0">
+      <label style="font-size:10px;color:#ff7043"><input type="radio" name="nsSA" value="physical" checked> ⚔물리</label>
+      <label style="font-size:10px;color:#ce93d8"><input type="radio" name="nsSA" value="mental"> 🧠정신</label>
+      <label style="font-size:10px;color:#4fc3f7"><input type="radio" name="nsSA" value="elemental"> 🌀원소</label>
+      <label style="font-size:10px;color:#81c784"><input type="radio" name="nsSA" value="buff"> 🛡버프</label>
+    </div>
+    <div style="height:12px"></div><button class="btn btn1" onclick="genSkill('${cid}')">생성</button>`);
+};
+
+// Patch genSkill to include skillAttr
+const _origGenSkill=genSkill;
+genSkill=async function(cid){
+  const c=getC(cid);const name=document.getElementById('nsName').value.trim();
+  const prompt=document.getElementById('nsPrompt').value.trim();
+  const type=document.querySelector('input[name="nsType"]:checked').value;
+  const sa=document.querySelector('input[name="nsSA"]:checked').value;
+  closeMo();showOv('스킬 생성 중...');
+  try{const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:500,system:`Create ONE skill for "${c.name}" (${c.element}, ${c.raceName}). Existing: ${c.allSkills.map(s=>s.name).join(',')}.\nRESPOND ONLY JSON:\n{"name":"${name||'Korean'}","type":"${type}","skillAttr":"${sa}","cost":1-5,"damage":number,"cooldown":0-4,"description":"Korean mechanics","effect":"none|burn|freeze|poison|heal|shield|buff_atk|buff_def|debuff_atk|debuff_def|stun"}\nKorean.`,messages:[{role:'user',content:prompt||'스킬 생성'}]})});
+  const d=await res.json();const sk=JSON.parse(d.content.map(c=>c.text||'').join('').replace(/```json|```/g,'').trim());
+  if(name)sk.name=name;sk.skillAttr=sa;c.allSkills.push(sk);saveAll();renderAvail(cid);renderSlots(cid);toast(`"${sk.name}" 획득!`);}catch(e){toast('실패: '+e.message);}finally{hideOv();}
+};
+
+// Patch renderAvail to show SA badges
+const _origRenderAvail=renderAvail;
+renderAvail=function(cid){
+  const c=getC(cid);if(!c)return;
+  document.getElementById('availG').innerHTML=c.allSkills.map(s=>{
+    const eq=c.equippedSkills.includes(s.name);
+    const sa=SKILL_ATTRS[s.skillAttr]||SKILL_ATTRS.physical;
+    return`<div class="askill ${eq?'eq':''}" data-t="${s.type}" onclick="eq('${cid}','${s.name.replace(/'/g,"\\'")}')">
+      <div style="display:flex;justify-content:space-between;margin-bottom:3px"><span style="font-size:12px;font-weight:700">${s.name}</span><span style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--gold);background:var(--bg);padding:1px 5px;border-radius:3px">⬥${s.cost}</span></div>
+      <div style="display:flex;gap:6px;margin-bottom:4px"><span style="display:inline-block;padding:1px 6px;border-radius:3px;font-size:8px;font-weight:700;background:${sa.color}18;color:${sa.color};border:1px solid ${sa.color}44">${sa.icon} ${sa.name}</span><span style="font-size:8px;color:var(--t3)">${s.type}${eq?' · 장착':''}</span></div>
+      <div style="font-size:10px;color:var(--t2);line-height:1.4">${s.description}</div>
+      <div style="display:flex;gap:8px;margin-top:4px;font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--t3)">${s.damage?`DMG <span style="color:var(--t1)">${s.damage}</span>`:''} CD <span style="color:var(--t1)">${s.cooldown}T</span></div></div>`;
+  }).join('');
+};
+
+// Patch renderBt to show SA on battle skills
+const _origRenderBt=renderBt;
+renderBt=function(){
+  if(!BS)return;
+  document.getElementById('aRound').textContent='ROUND '+BS.round;document.getElementById('aTurn').textContent=BS.myTurn?'내 턴':'상대 턴';
+  document.getElementById('pfn').textContent=BS.pc.name;document.getElementById('pft').textContent=BS.pc.title;
+  document.getElementById('pfh').textContent=Math.max(0,BS.p.hp);document.getElementById('pfmh').textContent=BS.p.mhp;
+  document.getElementById('pfhb').style.width=Math.max(0,BS.p.hp/BS.p.mhp*100)+'%';document.getElementById('pfmp').textContent=BS.p.mp;
+  document.getElementById('pfst').innerHTML=BS.p.st.map(s=>`<span style="font-size:7px;padding:1px 3px;background:var(--bg3);border-radius:2px;color:var(--t3)">${s}</span>`).join('');
+  document.getElementById('efn').textContent=BS.enemy.name+(BS.isPlayer?' 👤':'');document.getElementById('eft').textContent=BS.enemy.title;
+  document.getElementById('efh').textContent=Math.max(0,BS.e.hp);document.getElementById('efmh').textContent=BS.e.mhp;
+  document.getElementById('efhb').style.width=Math.max(0,BS.e.hp/BS.e.mhp*100)+'%';document.getElementById('efmp').textContent=BS.e.mp;
+  document.getElementById('efst').innerHTML=BS.e.st.map(s=>`<span style="font-size:7px;padding:1px 3px;background:var(--bg3);border-radius:2px;color:var(--t3)">${s}</span>`).join('');
+  document.getElementById('pFC').classList.toggle('ct',BS.myTurn);document.getElementById('eFC').classList.toggle('ct',!BS.myTurn);
+  document.getElementById('bSkills').innerHTML=BS.pSkills.map((s,i)=>{
+    const cd=(BS.p.cd[s.name]||0)>0;const nomp=BS.p.mp<s.cost;const dis=!BS.myTurn||cd||nomp||BS.done;
+    const sa=SKILL_ATTRS[s.skillAttr]||SKILL_ATTRS.physical;
+    return`<button class="bsk" ${dis?'disabled':''} onclick="pUse(${i})"><div style="font-size:10px;font-weight:700">${s.name}${cd?' (CD:'+(BS.p.cd[s.name])+'T)':''}</div><div style="display:inline-block;padding:0 4px;border-radius:2px;font-size:7px;font-weight:700;background:${sa.color}18;color:${sa.color};margin-top:2px">${sa.icon}${sa.name}</div><div style="font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--t3);margin-top:2px">⬥${s.cost} ${s.damage?'D:'+s.damage:''}</div></button>`;
+  }).join('');
+  renderLog();
+};
+
+init();
+</script>
+</body>
+</html>
